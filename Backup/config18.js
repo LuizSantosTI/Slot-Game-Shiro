@@ -1,0 +1,107 @@
+// ==============================
+// TAMANHO BASE ORIGINAL
+// (do layout antigo)
+// ==============================
+
+const ORIGINAL_WIDTH = 400;
+const ORIGINAL_HEIGHT = 559;
+
+
+// ==============================
+// NOVO TAMANHO PARA CELULAR
+// (padrão moderno)
+// ==============================
+
+const BASE_WIDTH = 720;
+const BASE_HEIGHT = 1072;
+
+
+// ==============================
+// FATORES DE ESCALA
+// ==============================
+
+const SCALE_X = BASE_WIDTH / ORIGINAL_WIDTH;
+const SCALE_Y = BASE_HEIGHT / ORIGINAL_HEIGHT;
+
+
+// ==============================
+// CONFIG PRINCIPAL
+// ==============================
+
+export const CONFIG = {
+
+    // 🔥 NOVO TAMANHO
+    BASE_WIDTH: BASE_WIDTH,
+    BASE_HEIGHT: BASE_HEIGHT,
+
+    // ==========================
+    // AREA DOS REELS
+    // ==========================
+
+    REEL_AREA_W: 330 * SCALE_X,
+    REEL_AREA_H: 263 * SCALE_Y,
+
+    REEL_AREA_X: 40 * SCALE_X,
+    REEL_AREA_Y: 125 * SCALE_Y,
+
+    REEL_X: [
+        90 * SCALE_X,
+        200 * SCALE_X,
+        320 * SCALE_X
+    ],
+
+    SYMBOL_HEIGHT: 90 * SCALE_Y,
+
+    SPIN_DURATION: 2000,
+
+    // ==========================
+    // SÍMBOLOS
+    // ==========================
+
+    SYMBOLS: [
+        'cat-symbol',
+        'bull-symbol',
+        'bear-symbol',
+        'bear-symbol',
+        'cherry-symbol',
+        'diamond-symbol',
+        'coins-symbol'
+    ],
+
+    INITIAL_COINS: 100,
+
+    WIN_CHANCE: 0.32,
+
+    INITIAL_BET: 1,
+
+    // ==========================
+    // BOTÕES
+    // ==========================
+
+    SPIN_BTN_X: 320 * SCALE_X,
+    SPIN_BTN_Y: 420 * SCALE_Y,
+    SPIN_BTN_W: 100 * SCALE_X,
+    SPIN_BTN_H: 37 * SCALE_Y,
+
+    LEFT_BTN1_X: (320 - 110 - 10)* SCALE_X, // MAXBET
+    LEFT_BTN1_Y: 420 * SCALE_Y,
+
+    LEFT_BTN2_X: (320 - (110 + 10) * 2)  * SCALE_X, //
+    LEFT_BTN2_Y: 420 * SCALE_Y,
+
+    LEFT_BTN_W: 100 * SCALE_X,
+    LEFT_BTN_H: 37 * SCALE_Y,
+
+    HOME_BTN_X: 200 * SCALE_X,
+    HOME_BTN_Y: 472 * SCALE_Y,
+    HOME_BTN_W: 285 * SCALE_X,
+    HOME_BTN_H: 50 * SCALE_Y,
+
+    // ==========================
+    // TEXTO MOEDAS
+    // ==========================
+
+    COIN_TEXT_X: 320 * SCALE_X,
+    COIN_TEXT_Y: 25 * SCALE_Y
+
+};

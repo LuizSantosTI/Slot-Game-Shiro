@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
+/* =========================
+   CONTAINER NO TOPO
+========================= */
+.container {
+    position: fixed;
+    top: 5px;
+    left: 0;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* =========================
+   ENTRADA (IGUAL SEU MODELO)
+========================= */
+.inner {
+    text-align: center;
+
+    animation: popIn 0.4s ease-out forwards;
+}
+
+/* =========================
+   TITULO
+========================= */
+.title {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: 52px;
+    line-height: 1.1;
+
+    color: #ff3333;
+
+    text-shadow:
+        0 0 10px #00ffcc,
+        0 0 20px #00ccff,
+        0 0 40px #0066ff;
+
+    animation: glow 1s infinite alternate;
+}
+
+/* =========================
+   COINS (AGORA IGUAL AO MODELO)
+========================= */
+.coins {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: 26px;
+    color: #ffffff;
+
+    margin-top: -5px;
+
+    text-shadow:
+        0 0 5px #000,
+        0 0 10px #ffcc00;
+
+    /* 👇 MESMA IDEIA DO MODELO: PULSA GLOW */
+    animation: glowCoins 1s infinite alternate;
+}
+
+/* =========================
+   SUB TEXTO
+========================= */
+.sub {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: 22px;
+    color: #ffd700;
+
+    margin-top: 2px;
+
+    text-shadow:
+        0 0 10px #ff9900,
+        0 0 20px #ff6600;
+
+    animation: glowCoins 1s infinite alternate;
+}
+
+/* =========================
+   ANIMAÇÃO ENTRADA (IGUAL MODELO)
+========================= */
+@keyframes popIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* =========================
+   GLOW PRINCIPAL
+========================= */
+@keyframes glow {
+    from {
+        text-shadow:
+            0 0 10px #00ffcc,
+            0 0 20px #00ccff,
+            0 0 40px #0066ff;
+    }
+    to {
+        text-shadow:
+            0 0 20px #ffffff,
+            0 0 40px #ffcc00,
+            0 0 60px #ff8800;
+    }
+}
+
+/* =========================
+   GLOW COINS (EXATO ESTILO DO MODELO)
+========================= */
+@keyframes glowCoins {
+    from {
+        text-shadow:
+            0 0 5px #000,
+            0 0 10px #ffcc00;
+    }
+    to {
+        text-shadow:
+            0 0 10px #fff,
+            0 0 20px #ffd700;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="inner">
+
+        <div class="title">
+            GOOD SHIRO<br>
+            YOU WIN!
+        </div>
+
+        <div class="coins">
+            + 100 COINS
+        </div>
+
+        <div class="sub">
+            JACKPOT!
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

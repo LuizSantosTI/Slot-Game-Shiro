@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+:root {
+    --y-offset: -38%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+.container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, var(--y-offset)) scale(0);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    pointer-events: none;
+    z-index: 999999;
+
+    opacity: 0;
+
+    animation: popIn 0.45s ease-out forwards;
+}
+
+.container.hide {
+    animation: popOut 0.3s ease-in forwards;
+}
+
+/* =========================
+   TEXTO PRINCIPAL (NOVA ARTE)
+========================= */
+.animated-text {
+    font-family: Arial Black, Impact, sans-serif;
+
+    font-size: clamp(1.6rem, 7vw, 2.6rem);
+    font-weight: 900;
+
+    letter-spacing: 2px;
+
+    text-transform: uppercase;
+
+    /* 🔥 MELHOR DEFINIÇÃO VISUAL */
+    color: #fff;
+
+    /* ❌ REMOVE BORDA QUE CORTAVA LETRAS */
+    -webkit-text-stroke: 0px;
+
+    /* 🔥 GLOW LIMPO (SEM CORTAR LETRA) */
+    text-shadow:
+        0 0 4px rgba(255, 215, 0, 0.9),
+        0 0 10px rgba(255, 140, 0, 0.7),
+        0 0 18px rgba(255, 80, 0, 0.6),
+        0 0 30px rgba(255, 0, 0, 0.25);
+
+    /* brilho interno */
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6));
+
+    white-space: nowrap;
+
+    animation:
+        shine 3s linear infinite,
+        float 3s ease-in-out infinite,
+        pulse 1.5s ease-in-out infinite;
+}
+
+/* =========================
+   COINS (REFINADO TAMBÉM)
+========================= */
+.coins-text {
+    font-family: Arial Black, Impact, sans-serif;
+
+    font-size: clamp(1.6rem, 7vw, 2.6rem);
+    font-weight: 900;
+
+    margin-top: -8px;
+
+    color: #ffd700;
+
+    text-shadow:
+        0 0 5px #ffcc00,
+        0 0 12px #ffaa00,
+        0 0 20px #ff8800;
+
+    animation:
+        floatCoins 3s ease-in-out infinite,
+        pulseCoins 1.5s ease-in-out infinite;
+
+    white-space: nowrap;
+}
+
+/* =========================
+   ENTRADA / SAÍDA
+========================= */
+@keyframes popIn {
+    0% { transform: translate(-50%, var(--y-offset)) scale(0); opacity: 0; }
+    70% { transform: translate(-50%, var(--y-offset)) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, var(--y-offset)) scale(1); opacity: 1; }
+}
+
+@keyframes popOut {
+    0% { transform: translate(-50%, var(--y-offset)) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, var(--y-offset)) scale(0); opacity: 0; }
+}
+
+/* =========================
+   ANIMAÇÕES
+========================= */
+@keyframes shine {
+    to { background-position: 300% center; }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.04); filter: brightness(1.25); }
+}
+
+@keyframes floatCoins {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes pulseCoins {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.06); filter: brightness(1.35); }
+}
+
+/* =========================
+   PARTICLES
+========================= */
+.particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+.particle {
+    position: absolute;
+    background: rgba(255, 215, 0, 0.6);
+    border-radius: 50%;
+    animation: move-up 10s linear infinite;
+}
+
+@keyframes move-up {
+    from {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(-10vh) scale(1);
+        opacity: 0.5;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+
+    <div>
+        <h1 class="animated-text">GOOD SHIRO!!</h1>
+        <div class="coins-text">+ 100 coins</div>
+    </div>
+
+</div>
+
+<script>
+
+const particlesContainer =
+    document.getElementById('particles');
+
+const particleCount = 40;
+
+for (let i = 0; i < particleCount; i++) {
+
+    const particle = document.createElement('div');
+
+    particle.className = 'particle';
+
+    const size = Math.random() * 5 + 2 + 'px';
+
+    particle.style.width = size;
+    particle.style.height = size;
+
+    particle.style.left = Math.random() * 100 + 'vw';
+    particle.style.animationDelay = Math.random() * 10 + 's';
+    particle.style.opacity = Math.random();
+
+    particlesContainer.appendChild(particle);
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,
+initial-scale=1.0">
+
+<style>
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container {
+
+    position: fixed;
+
+    left: 50%;
+    top: 0;
+
+    transform: translateX(-50%);
+
+    text-align: center;
+
+    pointer-events: none;
+
+}
+
+/* =========================
+   TEXTO PRINCIPAL
+========================= */
+
+.animated-text {
+
+    font-size: clamp(2rem, 8vw, 4rem);
+
+    font-weight: 900;
+
+    text-transform: uppercase;
+
+    letter-spacing: 5px;
+
+    color: transparent;
+
+    -webkit-text-stroke: 2px #ffd700;
+
+    background: linear-gradient(
+        90deg,
+        #ff3333,
+        #ff3333,
+        #ff3333,
+        #ff3333
+    );
+
+    background-size: 300% auto;
+
+    -webkit-background-clip: text;
+
+    background-clip: text;
+
+    animation:
+        shine 3s linear infinite,
+        float 3s ease-in-out infinite,
+        pulse 1.5s ease-in-out infinite;
+
+}
+
+/* =========================
+   COINS
+========================= */
+
+.coins-text {
+
+    font-size: clamp(1.2rem, 5vw, 2.4rem);
+
+    font-weight: 900;
+
+    margin-top: -35px;
+
+    color: #ffd700;
+
+}
+
+/* =========================
+   ANIMAÇÕES
+========================= */
+
+@keyframes shine {
+    to { background-position: 300% center; }
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+@keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="animated-text">
+        GOOD SHIRO!!
+    </h1>
+
+    <div class="coins-text">
+        + 100 coins.
+    </div>
+
+</div>
+
+<script>
+
+/* =========================
+   POSIÇÃO SIMPLES E 100% ESTÁVEL
+========================= */
+
+function adjustPosition() {
+
+    const container =
+        document.querySelector(".container");
+
+    if (!container) return;
+
+    /* CENTRO DA TELA (SEM DEPENDER DO CANVAS) */
+    const centerX = window.innerWidth / 2;
+
+    /* TOPO FIXO DO JOGO */
+    const posY = window.innerHeight * 0.2;
+
+    container.style.left = centerX + "px";
+    container.style.top = posY + "px";
+}
+
+/* init */
+setTimeout(adjustPosition, 100);
+
+/* resize */
+window.addEventListener("resize", adjustPosition);
+
+</script>
+
+</body>
+</html>

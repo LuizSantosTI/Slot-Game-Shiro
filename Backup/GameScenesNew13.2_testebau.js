@@ -1,0 +1,847 @@
+import Phaser from 'phaser';
+import { CONFIG } from '../config.js';
+import Reel from '../entities/Reel.js';
+
+export default class GameScene extends Phaser.Scene {
+
+constructor() {
+
+super('GameScene');
+
+this.coins = CONFIG.INITIAL_COINS;
+this.betAmount = 1;
+this.maxBetMode = false;
+
+this.reels = [];
+this.isSpinning = false;
+
+}
+
+preload() {
+
+this.load.image('chest-open', 'assets/treasure-chest-open.webp');
+
+this.load.audio('cash-sound', 'assets/cash.mp3');
+this.load.audio('bear-failed', 'assets/bear-failed.mp3');
+this.load.image('background', 'assets/caca-niquel.png');
+this.load.audio('good-shiro', 'assets/good-shiro.mp3');
+
+this.load.image('cat-symbol', 'assets/shiro.png');
+this.load.image('bull-symbol', 'assets/Touro.png');
+this.load.image('bear-symbol', 'assets/bear-symbol.webp');
+this.load.image('cherry-symbol', 'assets/cereja.png');
+this.load.image('diamond-symbol', 'assets/diamond-symbol.webp');
+this.load.image('coins-symbol', 'assets/coins-symbol.webp');
+
+this.load.image('coins-total', 'assets/coins-total.png');
+this.load.image('input-box', 'assets/input-box.png');
+
+// 🔥 NOVO: Versão do Shiro festejando (Minha versão)
+this.load.image('shiro-victory', 'assets/shiro-victory.webp');
+this.load.image('firework', 'assets/firework-particle.webp');
+this.load.image('bear-defeated', 'assets/bear-defeated-new.webp');
+
+// 🔥 NOVO: imagem redes sociais
+this.load.image('redes', 'assets/redes.png');
+
+this.load.audio('spin-sound', 'assets/spin-sound.mp3');
+this.load.audio('background-sound', 'assets/background-sound.mp3');
+this.load.audio('bear-failed-sound', 'assets/bear-failed.mp3');
+this.load.audio('good-shiro-sound', 'assets/good-shiro.mp3');
+
+}
+
+create() {
+
+
+
+this.cashSound = this.sound.add('cash-sound', { volume: 1.0 });
+this.spinSound = this.sound.add('spin-sound', { loop: true, volume: 0.5 });
+this.backgroundSound = this.sound.add('background-sound', { loop: true, volume: 0.3 });
+
+// 🔥 NOVO SOM GOOD SHIRO
+this.goodShiroSound = this.sound.add('good-shiro', { volume: 1.0 });
+
+// 🐻 SOM DO URSO
+this.bearFailedSound = this.sound.add(
+    'bear-failed',
+    { volume: 3.0 }
+);
+
+this.backgroundSound.play();
+
+this.add.image(0, 0, 'background').setOrigin(0);
+
+this.chestWinSprite = this.add.image(
+    CONFIG.BASE_WIDTH / 2,
+    CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2 + 30,
+    'chest-open'
+)
+.setOrigin(0.5)
+.setDepth(2000)
+.setScale(0)
+.setAlpha(0);
+
+// =====================
+// CELEBRATION SPRITES
+// =====================
+this.shiroWinSprite = this.add.image(
+    CONFIG.BASE_WIDTH / 2,
+    CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2,
+    'shiro-victory'
+)
+.setOrigin(0.5)
+.setDepth(2000)
+.setScale(0)
+.setAlpha(0);
+
+this.bearWinSprite = this.add.image(
+    CONFIG.BASE_WIDTH / 2,
+    CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2,
+    'bear-defeated'
+)
+.setOrigin(0.5)
+.setDepth(2000)
+.setScale(0)
+.setAlpha(0);
+
+this.fireworks = this.add.particles(0, 0, 'firework', {
+    lifespan: 1000,
+    speed: { min: 100, max: 200 },
+    scale: { start: 0.1, end: 0 },
+    alpha: { start: 1, end: 0 },
+    gravityY: 100,
+    blendMode: 'ADD',
+    emitting: false
+}).setDepth(1900);
+
+this.sayGoodShiro = () => {
+    if ('speechSynthesis' in window) {
+        // Cancela vozes anteriores para não sobrepor
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance("GOOD SHIRO!");
+        utterance.pitch = 2.0; // Voz bem aguda e fofa
+        utterance.rate = 1.3;  // Um pouco mais rápido
+        utterance.volume = 1.0;
+        utterance.lang = 'en-US';
+        window.speechSynthesis.speak(utterance);
+    }
+};
+
+this.playChestCelebration = (duration = 4000) => {
+
+    this.chestWinSprite.setAlpha(1).setScale(0);
+
+    this.chestWinSprite.y =
+        CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2 + 30;
+
+    // 🎯 entrada
+    this.tweens.add({
+        targets: this.chestWinSprite,
+        scale: 0.5,
+        ease: 'Back.easeOut',
+        duration: 500
+    });
+
+    // 💰 moedas / partículas (opcional)
+    const coinTimer = this.time.addEvent({
+        delay: 100,
+        repeat: 15,
+        callback: () => {
+            this.coinParticles.explode(
+                5,
+                this.chestWinSprite.x,
+                this.chestWinSprite.y - 10
+            );
+        }
+    });
+
+    // ⏱ sumir depois
+    this.time.delayedCall(duration, () => {
+
+        this.tweens.add({
+            targets: this.chestWinSprite,
+            scale: 0,
+            alpha: 0,
+            duration: 300
+        });
+
+    });
+};
+
+this.playShiroCelebration = (duration = 4000) => {
+
+    this.shiroWinSprite.setAlpha(1).setScale(0);
+
+    this.shiroWinSprite.y =
+        CONFIG.REEL_AREA_Y +
+        CONFIG.REEL_AREA_H / 2;
+
+    // 🎆 Fogos
+    for (let i = 0; i < 8; i++) {
+
+        this.time.delayedCall(i * 400, () => {
+
+            const x = Phaser.Math.Between(
+                50,
+                CONFIG.BASE_WIDTH - 50
+            );
+
+            const y = Phaser.Math.Between(
+                100,
+                300
+            );
+
+            this.fireworks.explode(20, x, y);
+
+        });
+
+    }
+
+    // 🔊 TOCAR GOOD SHIRO
+    this.goodShiroSound.stop();
+    this.goodShiroSound.play();
+
+    // 🔊 Som agudo adicional
+    this.sound.play('spin-sound', {
+        detune: 1200,
+        volume: 0.7
+    });
+
+    // 🎯 Entrada (POP)
+    this.tweens.add({
+
+        targets: this.shiroWinSprite,
+        scale: 0.6,
+        ease: 'Back.easeOut',
+        duration: 500
+
+    });
+
+    // 🐱 Pulo
+    this.celebrationTween = this.tweens.add({
+
+        targets: this.shiroWinSprite,
+
+        y:
+            (CONFIG.REEL_AREA_Y +
+             CONFIG.REEL_AREA_H / 2) - 20,
+
+        yoyo: true,
+        repeat: -1,
+        duration: 300,
+        ease: 'Sine.easeInOut'
+
+    });
+
+    // 🔄 Balanço
+    this.rockingTween = this.tweens.add({
+
+        targets: this.shiroWinSprite,
+
+        angle: { from: -5, to: 5 },
+
+        yoyo: true,
+        repeat: -1,
+        duration: 200,
+        ease: 'Sine.easeInOut'
+
+    });
+
+    // ⏱ Finalizar
+    this.time.delayedCall(duration, () => {
+
+        this.tweens.add({
+
+            targets: this.shiroWinSprite,
+
+            scale: 0,
+            alpha: 0,
+
+            duration: 300,
+
+            onComplete: () => {
+
+                if (this.celebrationTween)
+                    this.celebrationTween.stop();
+
+                if (this.rockingTween)
+                    this.rockingTween.stop();
+
+                this.shiroWinSprite.setAngle(0);
+
+                this.shiroWinSprite.y =
+                    CONFIG.REEL_AREA_Y +
+                    CONFIG.REEL_AREA_H / 2;
+
+            }
+
+        });
+
+    });
+
+};
+
+this.playBearTrapCelebration = (duration = 4000) => {
+    this.bearWinSprite.setAlpha(1).setScale(0);
+    this.bearWinSprite.y = CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2;
+
+    // 🔥 Som do Urso
+    this.bearFailedSound.stop();
+    this.bearFailedSound.play();
+
+    // 🎯 Entrada (POP)
+    this.tweens.add({
+        targets: this.bearWinSprite,
+        scale: 0.45,
+        ease: 'Back.easeOut',
+        duration: 500
+    });
+
+    // 😵 Tremer (Tonto)
+    this.shakeTween = this.tweens.add({
+        targets: this.bearWinSprite,
+        x: { from: (CONFIG.BASE_WIDTH / 2) - 3, to: (CONFIG.BASE_WIDTH / 2) + 3 },
+        yoyo: true,
+        repeat: -1,
+        duration: 50,
+        ease: 'Linear'
+    });
+
+    // ⏱ Finalizar
+    this.time.delayedCall(duration, () => {
+        this.tweens.add({
+            targets: this.bearWinSprite,
+            scale: 0,
+            alpha: 0,
+            duration: 300,
+            onComplete: () => {
+                if (this.shakeTween) this.shakeTween.stop();
+                this.bearWinSprite.y = CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2;
+                this.bearWinSprite.x = CONFIG.BASE_WIDTH / 2;
+            }
+        });
+    });
+};
+
+// ----------------------------------------------
+
+// =====================
+// COINS
+// =====================
+this.coinText = this.add.text(
+CONFIG.COIN_TEXT_X,
+CONFIG.COIN_TEXT_Y,
+`${this.coins}`,
+{
+fontFamily: '"Press Start 2P"',
+fontSize: '21px',
+fill: '#ffd700',
+stroke: '#000',
+strokeThickness: 4
+}
+).setOrigin(0, 0.5);
+
+this.add.image(
+this.coinText.x - 6,
+CONFIG.COIN_TEXT_Y,
+'coins-total'
+).setOrigin(1, 0.5).setDisplaySize(40, 40);
+
+// =====================
+// INPUT
+// =====================
+this.inputBox = this.add.image(
+CONFIG.BASE_WIDTH / 2,
+CONFIG.BASE_HEIGHT / 2,
+'input-box'
+).setDepth(900).setAlpha(0);
+
+this.betInputText = this.add.text(
+CONFIG.BASE_WIDTH / 2,
+CONFIG.BASE_HEIGHT / 2,
+'',
+{
+fontFamily: '"Press Start 2P"',
+fontSize: '18px',
+fill: '#ffffff'
+}
+).setOrigin(0.5).setDepth(901).setAlpha(0);
+
+this.winMessage = this.add.text(
+CONFIG.BASE_WIDTH / 2,
+80, // 🔥 topo da tela
+'',
+{
+fontFamily: '"Press Start 2P"',
+fontSize: '18px',
+fill: '#ffff00',
+stroke: '#000',
+strokeThickness: 6
+}
+)
+.setOrigin(0.5)
+.setDepth(1000)
+.setAlpha(0)
+.setResolution(2);
+
+// =====================
+// SOUND
+// =====================
+
+
+// =====================
+// SOUND
+// =====================
+
+this.spinSound = this.sound.add('spin-sound', { loop: true, volume: 0.5 });
+
+this.backgroundSound = this.sound.add(
+'background-sound',
+{ loop: true, volume: 0.3 }
+);
+
+// 🔥 SOM DO GOOD SHIRO
+this.goodShiroSound = this.sound.add(
+'good-shiro',
+{ volume: 1.0 }
+);
+
+this.backgroundSound.play();
+
+
+
+// =====================
+// MASK
+// =====================
+const g = this.make.graphics();
+
+g.fillStyle(0xffffff);
+
+g.fillRect(
+CONFIG.REEL_AREA_X,
+CONFIG.REEL_AREA_Y,
+CONFIG.REEL_AREA_W,
+CONFIG.REEL_AREA_H
+);
+
+const mask = g.createGeometryMask();
+
+// =====================
+// REELS
+// =====================
+CONFIG.REEL_X.forEach((x, i) => {
+
+const y = CONFIG.REEL_AREA_Y + CONFIG.SYMBOL_HEIGHT / 2;
+
+const reel = new Reel(this, x, y, i);
+reel.setMask(mask);
+
+this.reels.push(reel);
+
+});
+
+
+// =====================
+// IMAGEM BASE
+// =====================
+this.redesImg = this.add.image(45, 25, 'redes')
+.setScale(0.65)
+.setDepth(1500);
+
+// =====================================================
+// CALCULO REAL DO TAMANHO
+// =====================================================
+const imgWidth = this.redesImg.width * 0.65;
+const imgHeight = this.redesImg.height * 0.65;
+
+// metade exata
+const halfW = imgWidth / 2;
+
+// =====================================================
+// 🔴 X (ESQUERDA)
+// =====================================================
+this.btn3 = this.add.zone(
+45 - halfW / 2,
+25,
+halfW,
+imgHeight
+)
+.setInteractive({ useHandCursor: true })
+.on('pointerdown', () => {
+window.open('https://x.com/shiro', '_blank');
+});
+
+// =====================================================
+// 🟢 TELEGRAM (DIREITA)
+// =====================================================
+this.btn4 = this.add.zone(
+45 + halfW / 2,
+25,
+halfW,
+imgHeight
+)
+.setInteractive({ useHandCursor: true })
+.on('pointerdown', () => {
+window.open('https://t.me/Shiro_Community', '_blank');
+});
+
+// =====================
+// BOTÕES EXISTENTES
+// =====================
+this.createButtons();
+this.createKeyboardInput();
+
+}
+
+// =====================
+// BOTÕES
+// =====================
+createButtons() {
+
+this.spinHitZone = this.add.zone(
+CONFIG.SPIN_BTN_X,
+CONFIG.SPIN_BTN_Y,
+CONFIG.SPIN_BTN_W,
+CONFIG.SPIN_BTN_H
+).setOrigin(0.5).setInteractive({ useHandCursor: true })
+.on('pointerdown', () => this.onSpinPressed());
+
+this.betHitZone = this.add.zone(
+CONFIG.LEFT_BTN1_X,
+CONFIG.LEFT_BTN1_Y,
+CONFIG.LEFT_BTN_W,
+CONFIG.LEFT_BTN_H
+).setInteractive({ useHandCursor: true })
+.on('pointerdown', () => this.openBetInput());
+
+this.maxBetHitZone = this.add.zone(
+CONFIG.LEFT_BTN2_X,
+CONFIG.LEFT_BTN2_Y,
+CONFIG.LEFT_BTN_W,
+CONFIG.LEFT_BTN_H
+).setInteractive({ useHandCursor: true })
+.on('pointerdown', () => this.activateMaxBet());
+
+this.homeHitZone = this.add.zone(
+CONFIG.HOME_BTN_X,
+CONFIG.HOME_BTN_Y,
+CONFIG.HOME_BTN_W,
+CONFIG.HOME_BTN_H
+).setInteractive({ useHandCursor: true })
+.on('pointerdown', () => {
+window.open('https://shop.shironeko.life/', '_blank');
+});
+
+}
+
+// =====================
+// INPUT
+// =====================
+createKeyboardInput() {
+
+this.inputValue = '';
+
+this.input.keyboard.on('keydown', (event) => {
+
+if (this.inputBox.alpha === 0) return;
+
+if (event.key >= '0' && event.key <= '9') {
+
+this.inputValue += event.key;
+
+let value = parseInt(this.inputValue);
+
+if (value > this.coins) {
+value = this.coins;
+this.inputValue = `${this.coins}`;
+}
+
+let coinText = (value === 1) ? "coin" : "coins";
+
+this.betInputText.setText(`${value} ${coinText}`);
+
+}
+
+if (event.key === 'Backspace') {
+this.inputValue = this.inputValue.slice(0, -1);
+this.betInputText.setText(this.inputValue);
+}
+
+});
+
+}
+
+openBetInput() {
+
+this.betInputText.setText('0 coins');
+this.maxBetMode = false;
+this.inputValue = '';
+
+this.inputBox.setAlpha(1);
+this.betInputText.setAlpha(1);
+
+}
+
+activateMaxBet() {
+
+this.maxBetMode = true;
+this.betAmount = this.coins;
+
+}
+
+onSpinPressed() {
+
+if (this.isSpinning) return;
+if (this.coins <= 0) return;
+
+this.isSpinning = true;
+
+// =====================
+// DEFINIR APOSTA
+// =====================
+
+if (this.maxBetMode) {
+
+    this.betAmount = this.coins;
+
+}
+else if (this.inputBox.alpha === 1) {
+
+    // usa valor digitado
+    this.betAmount = parseInt(this.inputValue) || 1;
+
+}
+else {
+
+    // 🔥 GARANTE aposta padrão
+    this.betAmount = 1;
+
+}
+
+// =====================
+// DESCONTAR
+// =====================
+
+this.coins -= this.betAmount;
+
+if (this.coins < 0)
+    this.coins = 0;
+
+this.coinText.setText(`${this.coins}`);
+
+// =====================
+// RESET INPUT
+// =====================
+
+this.inputBox.setAlpha(0);
+this.betInputText.setAlpha(0);
+
+// 🔥 RESETAR valor digitado
+this.inputValue = '';
+
+// 🔥 RESETAR modo MAX BET
+this.maxBetMode = false;
+
+// 🔥 RESET aposta padrão
+this.betAmount = this.betAmount || 1;
+
+// =====================
+// RESET ANIMAÇÕES
+// =====================
+
+this.tweens.add({
+    targets: [this.shiroWinSprite, this.bearWinSprite],
+    scale: 0,
+    alpha: 0,
+    duration: 100,
+    onComplete: () => {
+        if (this.celebrationTween) this.celebrationTween.stop();
+        if (this.rockingTween) this.rockingTween.stop();
+        if (this.shakeTween) this.shakeTween.stop();
+        this.shiroWinSprite.setAngle(0);
+        this.shiroWinSprite.y = CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2;
+        this.bearWinSprite.y = CONFIG.REEL_AREA_Y + CONFIG.REEL_AREA_H / 2;
+        this.bearWinSprite.x = CONFIG.BASE_WIDTH / 2;
+    }
+});
+
+this.spinSound.play();
+
+const result = this.generateResult();
+
+this.reels.forEach(reel => reel.spin());
+
+const stopTimes = [1200, 1800, 2400];
+
+this.reels.forEach((reel, index) => {
+
+this.time.delayedCall(stopTimes[index], () => {
+reel.stopSequence(result[index]);
+});
+
+});
+
+this.time.delayedCall(3200, () => {
+
+this.spinSound.stop();
+this.isSpinning = false;
+
+this.checkWin();
+
+});
+
+}
+
+if (isWin) {
+
+const symbol =
+Phaser.Utils.Array.GetRandom(symbols);
+
+return [symbol, symbol, symbol];
+
+}
+
+generateResult() {
+
+const symbols = CONFIG.SYMBOLS;
+
+const isWin = Math.random() < CONFIG.WIN_CHANCE;
+a
+if (isWin) {
+
+const symbol =
+Phaser.Utils.Array.GetRandom(symbols);
+
+return [symbol, symbol, symbol];
+
+}
+
+let r1 =
+Phaser.Utils.Array.GetRandom(symbols);
+
+let r2 =
+Phaser.Utils.Array.GetRandom(symbols);
+
+let r3 =
+Phaser.Utils.Array.GetRandom(symbols);
+
+while (r1 === r2 && r2 === r3) {
+
+r3 =
+Phaser.Utils.Array.GetRandom(symbols);
+
+}
+
+return [r1, r2, r3];
+
+}
+
+// =====================
+// CHECK WIN (ATUALIZADO)
+// =====================
+checkWin() {
+
+this.time.delayedCall(100, () => {
+
+const middleRowIndex = 2;
+
+const middleSymbols = this.reels.map(
+reel => reel.symbols[middleRowIndex].texture.key
+);
+
+const [s1, s2, s3] = middleSymbols;
+
+if (!(s1 === s2 && s2 === s3)) return;
+
+let reward = 0;
+let message = '';
+
+switch (s1) {
+
+case 'cat-symbol':
+reward = 100;
+this.playShiroCelebration(4000);
+break;
+
+case 'bear-symbol':
+reward = -20;
+this.playBearTrapCelebration(4000);
+break;
+
+case 'bull-symbol':
+reward = 30;
+break;
+
+case 'coins-symbol':
+reward = 20;
+
+// 💰 som do baú/dinheiro
+if (this.cashSound) {
+    this.cashSound.stop();
+    this.cashSound.play();
+}
+
+this.playChestCelebration(4000);
+
+break;
+
+case 'diamond-symbol':
+reward = 10;
+break;
+
+case 'cherry-symbol':
+reward = 10;
+break;
+
+}
+
+// 💰 devolve aposta + reward
+const totalWin = this.betAmount + reward;
+
+this.coins += totalWin;
+
+if (this.coins < 0) this.coins = 0;
+
+this.coinText.setText(`${this.coins}`);
+
+this.showWinMessage(
+`${reward >= 0 ? '+' : ''}${reward} Coins`
+);
+
+});
+
+}
+
+// =====================
+// WIN UI
+// =====================
+showWinMessage(text) {
+
+this.winMessage.setText(text)
+.setAlpha(1)
+.setScale(0.5);
+
+this.tweens.add({
+targets: this.winMessage,
+scale: 1.4,
+duration: 250,
+yoyo: true,
+hold: 1200,
+onComplete: () => this.winMessage.setAlpha(0)
+});
+
+}
+
+// =====================
+// UPDATE
+// =====================
+update(time, delta) {
+
+this.reels.forEach(reel =>
+reel.preUpdate(time, delta)
+);
+
+}
+
+}
